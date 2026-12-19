@@ -333,8 +333,7 @@ header.pg{height:100vh;height:100lvh;min-height:680px;max-height:none}
     <h2 style="margin: 4px 0 0; font-weight: 700; font-size: 48px; line-height: 1.1; color: #3E6B4A">Wishes &amp; Duas</h2>
     <p style="margin: 6px 0 0; font-size: 20px; color: #4A6FA5">leave us your kind wishes and good vibes ♡</p>
     <div id="wishBox" style="width: 100%">
-    <form id="wishForm" method="POST" action="https://formsubmit.co/aqsanur1012@gmail.com" style="width: 100%; display: flex; flex-direction: column; align-items: center">
-      <input type="hidden" name="_subject" value="New wish for Aqsa &amp; Huzaifa 💌"><input type="hidden" name="_template" value="box"><input type="hidden" name="_captcha" value="false">
+    <form id="wishForm" style="width: 100%; display: flex; flex-direction: column; align-items: center">
       <p style="display: none"><label>Leave this empty: <input name="_honey" tabindex="-1" autocomplete="off"></label></p>
       <div style="width: 100%; display: flex; flex-direction: column; gap: 4px; text-align: left; margin-top: 18px">
         <label for="dname" style="font-size: 19px; color: #3E6B4A">your name</label>
@@ -458,13 +457,23 @@ header.pg{height:100vh;height:100lvh;min-height:680px;max-height:none}
   function endIntro(){ if(intro&&intro.parentNode){intro.parentNode.removeChild(intro);} try{window.scrollTo(0,0);}catch(e){} }
   document.getElementById('skipBtn').addEventListener('click',endIntro);
   setTimeout(function(){ if(intro&&intro.parentNode) intro.parentNode.removeChild(intro); },11400);
-  // wishes: send to Netlify Forms in the background, then show the thank-you
+   // wishes: send to the Cloudflare Worker (saves to D1 + emails via Resend)
+  var WORKER_URL = 'https://wishes-api.huzaifaqsapartytime.workers.dev';
   var f=document.getElementById('wishForm'), btn=document.getElementById('sendBtn');
   f.addEventListener('submit',function(e){
     e.preventDefault(); btn.disabled=true; btn.textContent='sending…';
-    fetch('https://formsubmit.co/ajax/aqsanur1012@gmail.com',{method:'POST',headers:{'Accept':'application/json'},body:new FormData(f)})
+    var name=f.elements['name'].value.trim();
+    fetch(WORKER_URL,{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        name:name,
+        message:f.elements['message'].value.trim(),
+        website:f.elements['_honey'].value
+      })
+    })
     .then(function(r){ if(!r.ok) throw 0;
-      document.getElementById('thanksName').textContent=f.elements['name'].value.trim();
+      document.getElementById('thanksName').textContent=name;
       document.getElementById('wishBox').hidden=true; document.getElementById('wishThanks').hidden=false; })
     .catch(function(){ btn.disabled=false; btn.textContent='Send with love'; alert('Sorry, that didn’t send. Please check your connection and try again.'); });
   });
