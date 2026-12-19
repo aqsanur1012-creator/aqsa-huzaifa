@@ -333,15 +333,15 @@ header.pg{height:100vh;height:100lvh;min-height:680px;max-height:none}
     <h2 style="margin: 4px 0 0; font-weight: 700; font-size: 48px; line-height: 1.1; color: #3E6B4A">Wishes &amp; Duas</h2>
     <p style="margin: 6px 0 0; font-size: 20px; color: #4A6FA5">leave us your kind wishes and good vibes ♡</p>
     <div id="wishBox" style="width: 100%">
-    <form id="wishForm" style="width: 100%; display: flex; flex-direction: column; align-items: center">
+    <form id="wishForm" autocomplete="off" style="width: 100%; display: flex; flex-direction: column; align-items: center">
       <p style="display: none"><label>Leave this empty: <input name="_honey" tabindex="-1" autocomplete="off"></label></p>
       <div style="width: 100%; display: flex; flex-direction: column; gap: 4px; text-align: left; margin-top: 18px">
         <label for="dname" style="font-size: 19px; color: #3E6B4A">your name</label>
-        <input id="dname" name="name" required class="sk" type="text" style="color: #2F3E5C; background: transparent; padding: 10px 14px; font-family: 'Kalam', cursive; font-size: 18px">
+        <input id="dname" name="name" required autocomplete="off" class="sk" type="text" style="color: #2F3E5C; background: transparent; padding: 10px 14px; font-family: 'Kalam', cursive; font-size: 18px">
       </div>
       <div style="width: 100%; display: flex; flex-direction: column; gap: 4px; text-align: left; margin-top: 10px">
         <label for="dmsg" style="font-size: 19px; color: #3E6B4A">your wish</label>
-        <textarea id="dmsg" name="message" required class="sk" rows="4" style="color: #2F3E5C; background: transparent; padding: 10px 14px; font-family: 'Kalam', cursive; font-size: 18px; resize: vertical"></textarea>
+        <textarea id="dmsg" name="message" required autocomplete="off" class="sk" rows="4" style="color: #2F3E5C; background: transparent; padding: 10px 14px; font-family: 'Kalam', cursive; font-size: 18px; resize: vertical"></textarea>
       </div>
       <button id="sendBtn" type="submit" class="sbtn sk" style="color: #E07A93; margin-top: 18px">Send with love</button>
     </form>
@@ -460,6 +460,9 @@ header.pg{height:100vh;height:100lvh;min-height:680px;max-height:none}
    // wishes: send to the Cloudflare Worker (saves to D1 + emails via Resend)
   var WORKER_URL = 'https://wishes-api.huzaifaqsapartytime.workers.dev';
   var f=document.getElementById('wishForm'), btn=document.getElementById('sendBtn');
+  function clearWish(){ f.reset(); f.elements['name'].value=''; f.elements['message'].value=''; f.elements['_honey'].value=''; }
+  clearWish();
+  window.addEventListener('pageshow',clearWish);
   f.addEventListener('submit',function(e){
     e.preventDefault(); btn.disabled=true; btn.textContent='sending…';
     var name=f.elements['name'].value.trim();
@@ -473,6 +476,7 @@ header.pg{height:100vh;height:100lvh;min-height:680px;max-height:none}
       })
     })
     .then(function(r){ if(!r.ok) throw 0;
+      clearWish();
       document.getElementById('thanksName').textContent=name;
       document.getElementById('wishBox').hidden=true; document.getElementById('wishThanks').hidden=false; })
     .catch(function(){ btn.disabled=false; btn.textContent='Send with love'; alert('Sorry, that didn’t send. Please check your connection and try again.'); });
